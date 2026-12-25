@@ -9,12 +9,24 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+const allowedOrigins = String(env.corsOrigin || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 // Security & logging middleware
 app.use(helmet());
 app.use(
   cors({
-    origin: env.corsOrigin,
+    origin(origin, callback) {
+      // Allow non-browser requests (no Origin header) and configured origins
+      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
+    exposedHeaders: ['X-TTS-Language', 'X-TTS-Model', 'X-TTS-Chunks'],
   })
 );
 if (env.nodeEnv !== 'test') {

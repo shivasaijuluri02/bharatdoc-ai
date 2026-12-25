@@ -3,7 +3,18 @@
  * NOTE: Never store or send Sarvam AI API keys from the frontend.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+function normalizeApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) {
+    return '/api';
+  }
+  // Remove trailing slashes and any duplicate /api suffixes, then append /api exactly once
+  const withoutTrailing = trimmed.replace(/\/+$/, '');
+  const withoutApi = withoutTrailing.replace(/(?:\/api)+$/i, '');
+  return withoutApi ? `${withoutApi}/api` : '/api';
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export async function checkBackendHealth() {
   const response = await fetch(`${API_BASE_URL}/health`);
